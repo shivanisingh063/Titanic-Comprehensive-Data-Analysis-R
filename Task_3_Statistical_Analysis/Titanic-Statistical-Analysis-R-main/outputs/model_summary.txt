@@ -1,0 +1,24 @@
+
+Call:
+NULL
+
+Coefficients:
+             Estimate Std. Error z value Pr(>|z|)    
+(Intercept)  3.970258   0.511700   7.759 8.56e-15 ***
+Pclass2     -1.013216   0.324842  -3.119 0.001814 ** 
+Pclass3     -2.009915   0.314096  -6.399 1.56e-10 ***
+Sexmale     -2.839025   0.223188 -12.720  < 2e-16 ***
+Age         -0.036394   0.008798  -4.137 3.53e-05 ***
+Fare         0.003086   0.002550   1.210 0.226301    
+FamilySize  -0.256427   0.075173  -3.411 0.000647 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 947.98  on 711  degrees of freedom
+Residual deviance: 634.20  on 705  degrees of freedom
+AIC: 648.2
+
+Number of Fisher Scoring iterations: 5
+

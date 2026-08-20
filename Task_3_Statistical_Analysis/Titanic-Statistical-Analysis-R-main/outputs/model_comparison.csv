@@ -1,0 +1,3 @@
+"Model","Predictors","Cross_Validation_Accuracy","Kappa"
+"Original Logistic Regression",5,0.796341940532081,0.562146071049007
+"Optimized Logistic Regression",4,0.789371227364185,0.5489599217279

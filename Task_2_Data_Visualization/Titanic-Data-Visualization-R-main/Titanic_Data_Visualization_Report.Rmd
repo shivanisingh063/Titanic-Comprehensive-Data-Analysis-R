@@ -1,0 +1,352 @@
+---
+title: "Data Visualization and Insight Communication Using R"
+author: "shivani"
+date: "2026-08-12"
+output: word_document
+---
+```text id="e5f1j8"
+```{r setup, include=FALSE}
+library(ggplot2)
+library(dplyr)
+
+titanic <- read.csv("data/titanic.csv")
+
+titanic$Survived <- factor(
+  titanic$Survived,
+  levels = c(0, 1),
+  labels = c("No", "Yes")
+)
+
+titanic$Pclass <- factor(titanic$Pclass)
+titanic$Sex <- factor(titanic$Sex)
+
+titanic$AgeGroup <- cut(
+  titanic$Age,
+  breaks = c(0, 12, 18, 35, 60, Inf),
+  labels = c(
+    "Child",
+    "Teenager",
+    "Young Adult",
+    "Adult",
+    "Senior"
+  )
+)
+
+titanic$FamilySize <- titanic$SibSp + titanic$Parch + 1
+
+custom_theme <- theme_minimal() +
+  theme(
+    plot.title = element_text(
+      size = 16,
+      face = "bold",
+      hjust = 0.5
+    ),
+    plot.subtitle = element_text(
+      size = 11,
+      hjust = 0.5
+    ),
+    axis.title = element_text(
+      size = 12,
+      face = "bold"
+    ),
+    axis.text = element_text(
+      size = 10
+    ),
+    legend.title = element_text(
+      size = 11,
+      face = "bold"
+    ),
+    legend.text = element_text(
+      size = 10
+    )
+  )
+```
+# 1. Introduction
+
+The objective of this analysis is to explore the Titanic passenger dataset using R and develop meaningful visualizations that communicate important patterns and insights. The analysis focuses on factors associated with passenger survival, including gender, passenger class, age, fare, and family size.
+
+The visualizations are designed to communicate the findings to both technical and non-technical audiences. Different visualization techniques, including bar charts, histograms, and scatter plots, are used according to the type of variable and analytical question being investigated.
+
+# 2. Dataset Overview
+
+The Titanic dataset contains information about 891 passengers who travelled aboard the RMS Titanic. The dataset includes demographic, ticket, family, and survival information.
+
+### Key Variables
+
+| Variable | Description | Data Type |
+|---|---|---|
+| Survived | Whether the passenger survived | Categorical |
+| Pclass | Passenger class | Categorical |
+| Sex | Passenger gender | Categorical |
+| Age | Passenger age | Numerical |
+| SibSp | Number of siblings/spouses aboard | Numerical |
+| Parch | Number of parents/children aboard | Numerical |
+| Fare | Passenger ticket fare | Numerical |
+| FamilySize | Total family group size | Numerical |
+
+# 3. Tools and Technologies
+
+The analysis was performed using R and RStudio.
+
+The following R packages were used:
+
+- **ggplot2** for data visualization.
+- **dplyr** for data manipulation and summarization.
+- **knitr** for generating the final report.
+
+# 4. Data Preparation
+
+The dataset was loaded from a publicly available Titanic dataset. Categorical variables such as survival status, passenger class, and gender were converted into appropriate factor variables.
+
+An age-group variable was created to categorize passengers into children, teenagers, young adults, adults, and seniors.
+
+A FamilySize variable was also created using the number of siblings/spouses and parents/children travelling with each passenger.
+
+# 5. Visualizations and Analysis
+
+## 5.1 Survival by Gender
+
+The first visualization examines whether passenger gender was associated with survival.
+
+```{r survival-gender, echo=TRUE, fig.width=8, fig.height=6}
+plot1 <- ggplot(titanic, aes(x = Sex, fill = Survived)) +
+  geom_bar(position = "dodge") +
+  labs(
+    title = "Survival of Titanic Passengers by Gender",
+    x = "Gender",
+    y = "Number of Passengers",
+    fill = "Survived"
+  ) +
+  custom_theme
+
+plot1
+```
+
+## 5.2 Survival by Passenger Class
+
+The second visualization compares passenger survival across the three passenger classes.
+
+```{r survival-class, echo=TRUE, fig.width=8, fig.height=6}
+plot2 <- ggplot(titanic, aes(x = Pclass, fill = Survived)) +
+  geom_bar(position = "dodge") +
+  labs(
+    title = "Survival of Titanic Passengers by Passenger Class",
+    x = "Passenger Class",
+    y = "Number of Passengers",
+    fill = "Survived"
+  ) +
+  custom_theme
+
+plot2
+```
+
+**Interpretation:** The visualization shows a clear difference in survival across passenger classes. First-class passengers had the most favorable survival outcome, while third-class passengers experienced considerably more deaths.
+
+The calculated survival rates provide additional evidence. Approximately 63% of first-class passengers survived, compared with approximately 47% of second-class passengers and 24% of third-class passengers.
+
+## 5.3 Age Distribution
+
+The third visualization examines the distribution of passenger ages.
+
+```{r age-distribution, echo=TRUE, fig.width=8, fig.height=6}
+plot3 <- ggplot(titanic, aes(x = Age)) +
+  geom_histogram(
+    bins = 30,
+    fill = "steelblue",
+    color = "white",
+    na.rm = TRUE
+  ) +
+  labs(
+    title = "Age Distribution of Titanic Passengers",
+    x = "Age",
+    y = "Number of Passengers"
+  ) +
+  custom_theme
+
+plot3
+```
+
+**Interpretation:** The histogram shows that the passenger population was concentrated mainly between approximately 20 and 40 years of age. There were fewer very young children and older passengers compared with young and middle-aged adults.
+
+The average passenger age was approximately 30 years.
+
+## 5.4 Age and Fare Relationship
+
+The fourth visualization uses a scatter plot to examine the relationship between passenger age and ticket fare. Survival status is represented using different groups in the visualization.
+
+```{r age-fare, echo=TRUE, fig.width=8, fig.height=6}
+plot4 <- ggplot(
+  titanic,
+  aes(x = Age, y = Fare, color = Survived)
+) +
+  geom_point(
+    alpha = 0.6,
+    na.rm = TRUE
+  ) +
+  labs(
+    title = "Relationship Between Age and Fare",
+    x = "Age",
+    y = "Fare",
+    color = "Survived"
+  ) +
+  custom_theme
+
+plot4
+```
+
+**Interpretation:** The scatter plot shows passengers across a wide range of ages and fares. Most observations are concentrated at fares below 100, where both survivors and non-survivors are present. There is no simple direct relationship between age and fare. The presence of many observations at lower fares reflects the fact that most passengers paid relatively low ticket prices.
+
+## 5.5 Fare Distribution
+
+The fifth visualization examines how ticket fares were distributed among the passengers.
+
+```{r fare-distribution, echo=TRUE, fig.width=8, fig.height=6}
+plot5 <- ggplot(titanic, aes(x = Fare)) +
+  geom_histogram(
+    bins = 40,
+    fill = "darkgreen",
+    color = "white",
+    na.rm = TRUE
+  ) +
+  labs(
+    title = "Distribution of Titanic Passenger Fares",
+    x = "Fare",
+    y = "Number of Passengers"
+  ) +
+  custom_theme
+
+plot5
+```
+
+**Interpretation:** The fare distribution is strongly right-skewed. Most passengers paid relatively low ticket fares, while a small number of passengers paid considerably higher fares. These high-value fares create the long right tail visible in the histogram. This pattern indicates that extremely high fares were relatively uncommon in the dataset.
+
+## 5.6 Survival Rate by Passenger Class
+
+The sixth visualization compares the percentage of passengers who survived within each passenger class. Using survival rates rather than passenger counts provides a fairer comparison because the number of passengers differs between classes.
+
+```{r survival-rate-class, echo=TRUE, fig.width=8, fig.height=6}
+survival_rate <- titanic %>%
+  group_by(Pclass) %>%
+  summarise(
+    Survival_Rate = mean(Survived == "Yes", na.rm = TRUE) * 100
+  )
+
+plot6 <- ggplot(
+  survival_rate,
+  aes(x = Pclass, y = Survival_Rate)
+) +
+  geom_col() +
+  labs(
+    title = "Survival Rate by Passenger Class",
+    x = "Passenger Class",
+    y = "Survival Rate (%)"
+  ) +
+  custom_theme
+
+plot6
+```
+
+**Interpretation:** The visualization shows that first-class passengers had the highest survival rate, while third-class passengers had the lowest. Approximately 63% of first-class passengers survived, compared with approximately 47% of second-class passengers and 24% of third-class passengers. This demonstrates a strong association between passenger class and survival.
+
+## 5.7 Survival Rate by Age Group
+
+The seventh visualization examines whether survival rates differed across different age groups.
+
+```{r survival-rate-age, echo=TRUE, fig.width=8, fig.height=6}
+age_survival <- titanic %>%
+  filter(!is.na(AgeGroup)) %>%
+  group_by(AgeGroup) %>%
+  summarise(
+    Survival_Rate = mean(Survived == "Yes") * 100
+  )
+
+plot7 <- ggplot(
+  age_survival,
+  aes(x = AgeGroup, y = Survival_Rate)
+) +
+  geom_col() +
+  labs(
+    title = "Survival Rate by Age Group",
+    x = "Age Group",
+    y = "Survival Rate (%)"
+  ) +
+  custom_theme
+
+plot7
+```
+
+**Interpretation:** Survival rates varied across the different age groups. Children had the highest survival rate among the groups shown in this analysis. This suggests that age was associated with survival outcomes, although age should not be considered independently because factors such as gender and passenger class also influenced survival.
+
+## 5.8 Family Size and Survival
+
+The eighth visualization examines the relationship between family size and passenger survival.
+
+```{r family-size-survival, echo=TRUE, fig.width=8, fig.height=6}
+plot8 <- ggplot(
+  titanic,
+  aes(x = FamilySize, fill = Survived)
+) +
+  geom_bar(position = "dodge") +
+  labs(
+    title = "Family Size and Passenger Survival",
+    x = "Family Size",
+    y = "Number of Passengers",
+    fill = "Survived"
+  ) +
+  custom_theme
+
+plot8
+```
+
+**Interpretation:** The visualization indicates that passengers travelling alone or with small family groups generally showed more favorable survival outcomes than passengers belonging to very large family groups. Very large family groups show substantially fewer survivors. This suggests an association between family size and survival, although other factors also played an important role.
+
+## 5.9 Gender and Passenger Class
+
+The final visualization examines the distribution of male and female passengers across the three passenger classes.
+
+```{r gender-class, echo=TRUE, fig.width=8, fig.height=6}
+plot9 <- ggplot(
+  titanic,
+  aes(x = Pclass, fill = Sex)
+) +
+  geom_bar(position = "dodge") +
+  labs(
+    title = "Passenger Distribution by Class and Gender",
+    x = "Passenger Class",
+    y = "Number of Passengers",
+    fill = "Gender"
+  ) +
+  custom_theme
+
+plot9
+```
+
+**Interpretation:** The visualization shows that male passengers outnumbered female passengers across all three passenger classes. The difference was particularly noticeable in third class. This distribution is important when interpreting survival because both gender and passenger class were associated with survival outcomes.
+
+# 6. Key Findings
+
+The visualization analysis produced several important findings:
+
+1. Gender was strongly associated with survival.
+2. First-class passengers had substantially better survival rates than third-class passengers.
+3. Most passengers were young or middle-aged adults.
+4. Passenger fares were highly concentrated at lower values.
+5. Children showed a relatively high survival rate.
+6. Smaller family groups generally showed more favorable survival outcomes.
+7. Multiple factors appear to have influenced passenger survival rather than a single variable.
+
+# 7. Conclusion
+
+The Titanic dataset demonstrates how data visualization can transform raw passenger information into understandable insights. Different visualization techniques were selected based on the type of data and the analytical question being investigated.
+
+Bar charts were effective for comparing categorical groups, histograms helped understand numerical distributions, and scatter plots allowed relationships between numerical variables to be explored.
+
+The analysis indicates that gender and passenger class were particularly important factors associated with survival. Age, fare, and family size also revealed meaningful patterns.
+
+Overall, the analysis demonstrates that effective data visualization is not simply about creating graphs. The most useful visualizations communicate a clear message and allow both technical and non-technical audiences to understand important patterns within the data.
+
+# 8. References
+
+1. DataScienceDojo. Titanic Dataset. Publicly available dataset used for analysis.
+2. Wickham, H. et al. ggplot2: Create Elegant Data Visualisations Using the Grammar of Graphics.
+3. R Core Team. R: A Language and Environment for Statistical Computing.
